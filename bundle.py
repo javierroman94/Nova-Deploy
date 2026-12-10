@@ -67,6 +67,10 @@ def install_bundle(root,version,archive,digest):
             stage=temp/"release"
             stage.mkdir()
             unpack(snapshot,stage)
+            # Official Linux releases wrap their files in a single named directory.
+            wrapped=stage/"horizon-server-linux-x86_64"
+            if not (stage/"horizon-server").exists() and wrapped.is_dir() and list(stage.iterdir())==[wrapped]:
+                stage=wrapped
             engine=stage/"horizon-server"
             if not engine.is_file() or not os.access(engine,os.X_OK):
                 raise ValueError("missing executable horizon-server at archive root")
