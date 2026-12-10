@@ -1,0 +1,31 @@
+{
+  "_comment": "NOVA PX experimental egg; requires independently installed Horizon",
+  "meta": {
+    "version": "PTDL_v2",
+    "update_url": null
+  },
+  "exported_at": "2026-12-09T00:00:00+00:00",
+  "name": "Nova Horizon (manual provisioning)",
+  "author": "support@example.invalid",
+  "description": "Experimental foreground runtime for a manually provisioned, initialized Horizon server. No automatic downloads or EULA acceptance.",
+  "features": null,
+  "docker_images": {
+    "Debian (generic)": "ghcr.io/pterodactyl/yolks:debian"
+  },
+  "file_denylist": [],
+  "startup": "./horizon-server --dir /home/container run",
+  "config": {
+    "files": "{}",
+    "startup": "{\"done\":[]}",
+    "logs": "{}",
+    "stop": "stop"
+  },
+  "scripts": {
+    "installation": {
+      "script": "#!/bin/sh\nset -eu\nmkdir -p /mnt/server\nprintf '%s\\n' 'Upload the verified Horizon distribution and initialize resources before starting.'\n",
+      "container": "debian:bookworm-slim",
+      "entrypoint": "sh"
+    }
+  },
+  "variables": []
+}
