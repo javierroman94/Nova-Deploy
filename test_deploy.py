@@ -21,3 +21,8 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(ValueError):
                 install(Path(d),"v1","http://example.com","a"*64)
+
+    def test_redirect(self):
+        from deploy import HTTPSRedirect
+        with self.assertRaises(ValueError):
+            HTTPSRedirect().redirect_request(None,None,302,"",{},"http://example.com")
