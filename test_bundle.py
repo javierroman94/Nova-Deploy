@@ -22,6 +22,12 @@ class BundleTests(unittest.TestCase):
             archive,digest=self.make(root)
             install_bundle(root,"v1",archive,digest)
             self.assertEqual((root/"current/server").read_bytes(),b"test")
+    def test_official_wrapper(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            archive,digest=self.make(root,"horizon-server-linux-x86_64/horizon-server")
+            install_bundle(root,"v1",archive,digest)
+            self.assertEqual((root/"current/server").read_bytes(),b"test")
     def test_traversal(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
