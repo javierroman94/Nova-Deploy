@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 WORKDIR /opt/nova
-COPY deploy.py .
+COPY deploy.py bundle.py .
 RUN mkdir /data && chown 65532:65532 /data
 USER 65532:65532
 ENV NOVA_ROOT=/data
