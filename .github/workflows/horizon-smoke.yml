@@ -1,0 +1,32 @@
+name: Horizon upstream smoke test
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/horizon-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download pinned upstream artifact
+        run: |
+          set -euo pipefail
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 180 --output horizon.tar.gz https://github.com/horizon-rust/horizon/releases/download/v0.2.97/horizon-server-linux-x86_64.tar.gz
+          echo '57422db46533e077277ef1505dcc03805d52d15f3a213200569118c36c5f7cc9  horizon.tar.gz' | sha256sum --check
+      - name: Inspect and stage official archive
+        run: |
+          set -euo pipefail
+          tar -tzf horizon.tar.gz > archive-layout.txt
+          head -80 archive-layout.txt
+          export NOVA_ROOT="$RUNNER_TEMP/nova-horizon"
+          python3 bundle.py v0.2.97 horizon.tar.gz 57422db46533e077277ef1505dcc03805d52d15f3a213200569118c36c5f7cc9
+          python3 deploy.py status
+          timeout 20 "$NOVA_ROOT/current/horizon-server" --version
+          timeout 20 "$NOVA_ROOT/current/horizon-server" --help
+      - name: Report scope
+        run: echo 'Binary CLI smoke test only; no game resources, EULA acceptance, world generation or multiplayer test.'
