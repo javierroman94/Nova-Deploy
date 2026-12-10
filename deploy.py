@@ -20,6 +20,12 @@ def swap_link(root,name,target):
         link.symlink_to(target)
         os.replace(link,root/name)
 
+class HTTPSRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urlparse(newurl).scheme != "https":
+            raise ValueError("non-HTTPS redirect")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
 def install(root,version,url,digest):
     if not valid_version(version) or urlparse(url).scheme!="https" or not re.fullmatch(r"[a-fA-F0-9]{64}",digest):
         raise ValueError("invalid version, HTTPS URL or SHA-256")
@@ -33,7 +39,7 @@ def install(root,version,url,digest):
         stage.mkdir()
         binary=stage/"server"
         h=hashlib.sha256()
-        with urllib.request.urlopen(url,timeout=30) as response, binary.open("wb") as out:
+        with urllib.request.build_opener(HTTPSRedirect()).open(url,timeout=30) as response, binary.open("wb") as out:
             if urlparse(response.geturl()).scheme!="https":
                 raise ValueError("non-HTTPS redirect")
             total=0
@@ -63,6 +69,7 @@ def main():
     for arg in ("version","url","sha256"):
         i.add_argument(arg)
     sub.add_parser("rollback")
+    sub.add_parser("status")
     a=p.parse_args()
     root=Path(os.environ["NOVA_ROOT"])
     if not root.is_absolute():
@@ -72,8 +79,12 @@ def main():
         fcntl.flock(lock,fcntl.LOCK_EX)
         if a.command=="install":
             install(root,a.version,a.url,a.sha256)
-        else:
+        elif a.command=="rollback":
             rollback(root)
+        else:
+            for name in ("current","previous"):
+                link=root/name
+                print(name+": "+(os.readlink(link) if link.is_symlink() else "(none)"))
 
 if __name__=="__main__":
     main()
